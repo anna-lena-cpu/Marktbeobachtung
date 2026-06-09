@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marktbeobachtung & Preisentwicklung – Inlineskates</title>
+<style>
+  :root {
+    --blue-dark: #1F3864;
+    --blue-med: #2E75B6;
+    --blue-light: #D6E4F0;
+    --blue-pale: #EEF5FB;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --gray: #5F5E5A;
+    --gray-light: #F1EFE8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F4F6F9;
+    color: #222;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  /* HEADER */
+  .site-header {
+    background: var(--blue-dark);
+    color: white;
+    padding: 0;
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .header-logo {
+    width: 56px; height: 56px;
+    background: var(--blue-med);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+  .header-text h1 { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+  .header-text p { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+  .header-badge {
+    background: var(--blue-med);
+    padding: 2rem;
+    text-align: center;
+  }
+  .header-badge-inner {
+    max-width: 960px; margin: 0 auto;
+    display: flex; gap: 2rem; align-items: center; justify-content: center; flex-wrap: wrap;
+  }
+  .badge {
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 0.5rem 1.2rem;
+    font-size: 0.85rem;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  /* TABS NAV */
+  .tabs-nav {
+    background: white;
+    border-bottom: 2px solid var(--blue-light);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .tabs-inner {
+    max-width: 960px; margin: 0 auto;
+    display: flex; overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 1rem 1.4rem;
+    border: none; background: none;
+    font-size: 0.9rem; font-weight: 500; cursor: pointer;
+    color: var(--gray);
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all .2s;
+  }
+  .tab-btn.active {
+    color: var(--blue-med);
+    border-bottom-color: var(--blue-med);
+  }
+  .tab-btn:hover { color: var(--blue-med); background: var(--blue-pale); }
+  /* CONTENT */
+  .content {
+    max-width: 960px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #E0E8F0;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .card-title {
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--blue-dark);
+    margin-bottom: 0.8rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .card-title .icon {
+    width: 28px; height: 28px;
+    background: var(--blue-light);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  /* SCENARIO BANNER */
+  .scenario {
+    background: var(--blue-pale);
+    border-left: 5px solid var(--blue-med);
+    border-radius: 0 12px 12px 0;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .scenario strong { color: var(--blue-dark); }
+  /* GRID */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  /* DEFINITION BOXES */
+  .def-box {
+    background: var(--blue-pale);
+    border-radius: 10px;
+    padding: 1.2rem;
+    border: 1px solid var(--blue-light);
+  }
+  .def-box h3 { font-size: 0.95rem; color: var(--blue-dark); margin-bottom: 0.5rem; font-weight: 700; }
+  .def-box p { font-size: 0.9rem; color: #333; }
+  /* ANBIETER TYPES */
+  .anbieter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem; margin: 1rem 0;
+  }
+  .anbieter-card {
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    border: 1.5px solid transparent;
+  }
+  .anbieter-card.fachhandel { background: #E1F5EE; border-color: #5DCAA5; }
+  .anbieter-card.online { background: #E6F1FB; border-color: #2E75B6; }
+  .anbieter-card.secondhand { background: #FAEEDA; border-color: #BA7517; }
+  .anbieter-card.discounter { background: #F1EFE8; border-color: #888780; }
+  .anbieter-card .anb-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem; }
+  .anbieter-card.fachhandel .anb-title { color: #085041; }
+  .anbieter-card.online .anb-title { color: #0C447C; }
+  .anbieter-card.secondhand .anb-title { color: #633806; }
+  .anbieter-card.discounter .anb-title { color: #444441; }
+  .anbieter-card ul { padding-left: 1rem; font-size: 0.85rem; }
+  .anbieter-card li { margin-bottom: 3px; }
+  /* PRICE CHART */
+  .price-chart-wrap {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #E0E8F0;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .chart-title { font-size: 1rem; font-weight: 700; color: var(--blue-dark); margin-bottom: 1rem; }
+  svg.pricechart { width: 100%; height: 260px; }
+  .chart-legend {
+    display: flex; gap: 1.2rem; flex-wrap: wrap;
+    margin-top: 0.8rem; font-size: 0.82rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+  /* TIPS */
+  .tip-list { list-style: none; padding: 0; }
+  .tip-list li {
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.6rem;
+    font-size: 0.9rem;
+    display: flex; align-items: flex-start; gap: 0.6rem;
+  }
+  .tip-list li .tip-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .tip-good { background: var(--teal-light); }
+  .tip-warn { background: var(--amber-light); }
+  .tip-info { background: var(--blue-pale); }
+  /* DYNAMIC PRICING SECTION */
+  .dyn-explainer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  @media (max-width: 620px) { .dyn-explainer { grid-template-columns: 1fr; } }
+  .dyn-box {
+    border-radius: 10px;
+    padding: 1rem;
+    font-size: 0.88rem;
+  }
+  .dyn-box h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; }
+  /* INTERACTIVE PRICE QUIZ */
+  .quiz-card {
+    background: white;
+    border-radius: 12px;
+    border: 2px solid var(--blue-light);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-question { font-weight: 700; color: var(--blue-dark); margin-bottom: 1rem; font-size: 1rem; }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .quiz-opt {
+    background: var(--gray-light);
+    border: 1.5px solid #D3D1C7;
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all .18s;
+    text-align: left;
+  }
+  .quiz-opt:hover { background: var(--blue-pale); border-color: var(--blue-med); }
+  .quiz-opt.correct { background: var(--teal-light); border-color: #1D9E75; color: #085041; }
+  .quiz-opt.wrong { background: #FCEBEB; border-color: #E24B4A; color: #501313; }
+  .quiz-feedback {
+    margin-top: 0.8rem;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: var(--teal-light); color: #085041; }
+  .quiz-feedback.nok { background: var(--amber-light); color: #412402; }
+  /* TABLE */
+  table.info-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 1rem 0; }
+  table.info-table th { background: var(--blue-med); color: white; padding: 8px 12px; text-align: left; font-weight: 600; }
+  table.info-table td { padding: 8px 12px; border-bottom: 1px solid #E0E8F0; }
+  table.info-table tr:nth-child(even) td { background: var(--blue-pale); }
+  /* STEP BOXES */
+  .steps { counter-reset: step; }
+  .step {
+    display: flex; gap: 1rem; align-items: flex-start;
+    margin-bottom: 1.2rem;
+  }
+  .step-num {
+    width: 34px; height: 34px; min-width: 34px;
+    background: var(--blue-med);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 0.9rem;
+  }
+  .step-body h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; color: var(--blue-dark); }
+  .step-body p { font-size: 0.88rem; color: #333; }
+  /* PROGRESS BAR */
+  .progress-wrap { background: #E0E8F0; border-radius: 6px; height: 8px; margin: 4px 0 12px; }
+  .progress-bar { height: 8px; border-radius: 6px; background: var(--blue-med); }
+  /* FOOTER */
+  .site-footer {
+    max-width: 960px; margin: 2rem auto 3rem;
+    padding: 0 1.5rem;
+    font-size: 0.8rem; color: #888;
+    border-top: 1px solid #E0E8F0;
+    padding-top: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="site-header">
+  <div class="header-inner">
+    <div class="header-logo">&#128200;</div>
+    <div class="header-text">
+      <h1>Marktbeobachtung &amp; Preisentwicklung</h1>
+      <p>Eine gr&ouml;&szlig;ere Anschaffung t&auml;tigen &ndash; Informationen f&uuml;r K&auml;uferinnen und K&auml;ufer</p>
+    </div>
+  </div>
+  <div class="header-badge">
+    <div class="header-badge-inner">
+      <span class="badge">&#128269; Marktbeobachtung</span>
+      <span class="badge">&#128200; Preisentwicklung</span>
+      <span class="badge">&#127981; Bezugsquellen</span>
+      <span class="badge">&#128336; Dynamische Preise</span>
+      <span class="badge">&#9989; Kaufentscheidung</span>
+    </div>
+  </div>
+</div>
+
+<div class="tabs-nav">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="showTab('start')">&#127968; Start</button>
+    <button class="tab-btn" onclick="showTab('markt')">&#127981; Der Markt</button>
+    <button class="tab-btn" onclick="showTab('preise')">&#128200; Preisentwicklung</button>
+    <button class="tab-btn" onclick="showTab('dynamic')">&#128336; Dynamische Preise</button>
+    <button class="tab-btn" onclick="showTab('tipps')">&#128161; Tipps</button>
+    <button class="tab-btn" onclick="showTab('quiz')">&#129504; Quiz</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════ TAB: START ══════════════ -->
+<div id="tab-start" class="tab-panel active">
+
+  <div class="grid-2">
+    <div class="def-box">
+      <h3>&#128270; Was ist Marktbeobachtung?</h3>
+      <p>Marktbeobachtung bedeutet, Preise, Angebote und Anbieter <strong>systematisch &uuml;ber einen l&auml;ngeren Zeitraum</strong> zu verfolgen &ndash; bevor man eine Kaufentscheidung trifft.</p>
+    </div>
+    <div class="def-box">
+      <h3>&#128200; Was ist Preisentwicklung?</h3>
+      <p>Preisentwicklung beschreibt, wie sich der Preis eines Produkts <strong>im Laufe der Zeit ver&auml;ndert</strong> &ndash; durch Saisonalität, Nachfrage, Aktionen oder Konkurrenz.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128203;</span> So nutzt du diese Informationsseite</div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Markt verstehen</h4><p>Lerne, wo du Inlineskates kaufen kannst und was die Unterschiede sind.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Preisentwicklung lesen</h4><p>Schau dir an, warum Preise schwanken und wann der beste Kaufzeitpunkt ist.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Dynamische Preise verstehen</h4><p>Erfahre, warum du online manchmal mehr zahlst als andere.</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Tipps anwenden</h4><p>Nutze konkrete Tipps f&uuml;r deine Kaufentscheidung.</p></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><h4>Quiz</h4><p>Teste dein Wissen!</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TAB: MARKT ══════════════ -->
+<div id="tab-markt" class="tab-panel">
+  <div class="card">
+    <div class="card-title"><span class="icon">&#127981;</span> Wo kannst du Inlineskates kaufen?</div>
+    <p style="margin-bottom:1rem; font-size:0.9rem;">Es gibt viele verschiedene Bezugsquellen &ndash; jede hat Vor- und Nachteile.</p>
+    <div class="anbieter-grid">
+      <div class="anbieter-card fachhandel">
+        <div class="anb-title">&#127930; Sportfachhandel</div>
+        <ul>
+          <li>Beratung vor Ort</li>
+          <li>Anprobieren m&ouml;glich</li>
+          <li>Sofort verf&uuml;gbar</li>
+          <li>Oft teurer</li>
+          <li>z.B. Intersport, Sport Schuster</li>
+        </ul>
+      </div>
+      <div class="anbieter-card online">
+        <div class="anb-title">&#128241; Online-Shop</div>
+        <ul>
+          <li>Gro&szlig;e Auswahl</li>
+          <li>Preisvergleich einfach</li>
+          <li>Lieferung nach Hause</li>
+          <li>Keine Anprobe</li>
+          <li>z.B. Amazon, Decathlon, Inline-Shop</li>
+        </ul>
+      </div>
+      <div class="anbieter-card secondhand">
+        <div class="anb-title">&#9854; Secondhand-Plattformen</div>
+        <ul>
+          <li>Sehr g&uuml;nstig</li>
+          <li>Umweltfreundlich</li>
+          <li>Kein Umtausch</li>
+          <li>Qualit&auml;t ungewiss</li>
+          <li>z.B. eBay Kleinanzeigen, Vinted</li>
+        </ul>
+      </div>
+      <div class="anbieter-card discounter">
+        <div class="anb-title">&#127977; Discounter / Drogerie</div>
+        <ul>
+          <li>G&uuml;nstiger Preis</li>
+          <li>Begrenzte Auswahl</li>
+          <li>Nur saisonal</li>
+          <li>Einfachere Qualit&auml;t</li>
+          <li>z.B. Lidl, Aldi, Kaufland</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#9878;</span> Vergleich: Bezugsquellen f&uuml;r ein Inliner-Set (ca. 60&ndash;80&nbsp;&euro;)</div>
+    <table class="info-table">
+      <thead>
+        <tr><th>Anbieter</th><th>Preisrahmen</th><th>Beratung</th><th>Lieferzeit</th><th>R&uuml;ckgabe</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>&#127930; Sportfachhandel</td><td>70&ndash;120 &euro;</td><td>&#9989; sehr gut</td><td>Sofort</td><td>14 Tage</td></tr>
+        <tr><td>&#128241; Online-Shop</td><td>45&ndash;90 &euro;</td><td>&#128308; gering</td><td>1&ndash;5 Tage</td><td>14&ndash;30 Tage</td></tr>
+        <tr><td>&#9854; Secondhand</td><td>15&ndash;50 &euro;</td><td>&#128308; keine</td><td>Variabel</td><td>Meist keine</td></tr>
+        <tr><td>&#127977; Discounter</td><td>30&ndash;60 &euro;</td><td>&#128308; gering</td><td>Sofort (saisonal)</td><td>Standard</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ TAB: PREISENTWICKLUNG ══════════════ -->
+<div id="tab-preise" class="tab-panel">
+
+  <div class="price-chart-wrap">
+    <div class="chart-title">&#128200; Preisverlauf: Inlineskates-Set &ndash; Beispiel (Januar bis Dezember)</div>
+    <svg class="pricechart" viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg" aria-label="Preisdiagramm für Inlineskates über 12 Monate">
+      <defs>
+        <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L6,3 z" fill="#888"/>
+        </marker>
+      </defs>
+      <!-- Grid -->
+      <line x1="60" y1="20" x2="60" y2="210" stroke="#E0E8F0" stroke-width="1"/>
+      <line x1="60" y1="210" x2="840" y2="210" stroke="#E0E8F0" stroke-width="1"/>
+      <!-- Y axis labels -->
+      <text x="50" y="30" font-size="11" fill="#888" text-anchor="end">95 €</text>
+      <text x="50" y="70" font-size="11" fill="#888" text-anchor="end">85 €</text>
+      <text x="50" y="110" font-size="11" fill="#888" text-anchor="end">75 €</text>
+      <text x="50" y="150" font-size="11" fill="#888" text-anchor="end">65 €</text>
+      <text x="50" y="190" font-size="11" fill="#888" text-anchor="end">55 €</text>
+      <!-- Grid lines -->
+      <line x1="60" y1="30" x2="840" y2="30" stroke="#F0F4F8" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="70" x2="840" y2="70" stroke="#F0F4F8" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="110" x2="840" y2="110" stroke="#F0F4F8" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="150" x2="840" y2="150" stroke="#F0F4F8" stroke-width="1" stroke-dasharray="4,4"/>
+      <!-- X labels (months) -->
+      <text x="96" y="225" font-size="10" fill="#888" text-anchor="middle">Jan</text>
+      <text x="162" y="225" font-size="10" fill="#888" text-anchor="middle">Feb</text>
+      <text x="228" y="225" font-size="10" fill="#888" text-anchor="middle">Mär</text>
+      <text x="294" y="225" font-size="10" fill="#888" text-anchor="middle">Apr</text>
+      <text x="360" y="225" font-size="10" fill="#888" text-anchor="middle">Mai</text>
+      <text x="426" y="225" font-size="10" fill="#888" text-anchor="middle">Jun</text>
+      <text x="492" y="225" font-size="10" fill="#888" text-anchor="middle">Jul</text>
+      <text x="558" y="225" font-size="10" fill="#888" text-anchor="middle">Aug</text>
+      <text x="624" y="225" font-size="10" fill="#888" text-anchor="middle">Sep</text>
+      <text x="690" y="225" font-size="10" fill="#888" text-anchor="middle">Okt</text>
+      <text x="756" y="225" font-size="10" fill="#888" text-anchor="middle">Nov</text>
+      <text x="822" y="225" font-size="10" fill="#888" text-anchor="middle">Dez</text>
+      <!-- Sommer highlight -->
+      <rect x="393" y="20" width="198" height="190" fill="#FFF5E0" opacity="0.7" rx="4"/>
+      <text x="492" y="15" font-size="10" fill="#BA7517" text-anchor="middle" font-weight="700">&#9728; Sommer = hohe Nachfrage</text>
+      <!-- Line 1: Sportfachhandel -->
+      <polyline points="96,80 162,82 228,90 294,100 360,105 426,95 492,85 558,88 624,108 690,118 756,105 822,115"
+        fill="none" stroke="#2E75B6" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Line 2: Online-Shop -->
+      <polyline points="96,130 162,132 228,135 294,128 360,118 426,100 492,90 558,95 624,130 690,140 756,120 822,128"
+        fill="none" stroke="#1D9E75" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Line 3: Discounter -->
+      <polyline points="96,170 162,172 228,168 294,165 360,150 426,140 492,145 558,160 624,175 690,180 756,185 822,188"
+        fill="none" stroke="#BA7517" stroke-width="2" stroke-dasharray="6,3" stroke-linejoin="round"/>
+      <!-- Annotations -->
+      <circle cx="492" cy="90" r="5" fill="#1D9E75"/>
+      <text x="492" y="78" font-size="10" fill="#085041" text-anchor="middle" font-weight="700">Hochpreis</text>
+      <circle cx="822" cy="128" r="5" fill="#2E75B6"/>
+      <circle cx="294" cy="128" r="5" fill="#1D9E75"/>
+      <text x="294" y="116" font-size="10" fill="#085041" text-anchor="middle" font-weight="700">Günstig!</text>
+      <!-- Black Friday marker -->
+      <line x1="756" y1="20" x2="756" y2="210" stroke="#E24B4A" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="756" y="12" font-size="9" fill="#E24B4A" text-anchor="middle" font-weight="700">Black Friday</text>
+    </svg>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#2E75B6"></div><span>Sportfachhandel</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div><span>Online-Shop</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div><span>Discounter</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FFF5E0; border:1.5px solid #BA7517"></div><span>Sommerzeit (hohe Nachfrage)</span></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="icon">&#8679;</span> Gr&uuml;nde f&uuml;r steigende Preise</div>
+      <ul class="tip-list">
+        <li class="tip-warn"><span class="tip-icon">&#9728;</span> Saisonalität: Im Sommer steigt die Nachfrage nach Inlineskates stark an</li>
+        <li class="tip-warn"><span class="tip-icon">&#128246;</span> Wenige Anbieter: geringere Konkurrenz = h&ouml;here Preise</li>
+        <li class="tip-warn"><span class="tip-icon">&#128232;</span> Neue Modelle: Vorjahresmodell wird teurer solange Neuware knapp ist</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">&#8681;</span> Gr&uuml;nde f&uuml;r fallende Preise</div>
+      <ul class="tip-list">
+        <li class="tip-good"><span class="tip-icon">&#127810;</span> Saisonende: Herbst/Winter &rarr; Inliner werden g&uuml;nstiger</li>
+        <li class="tip-good"><span class="tip-icon">&#128715;</span> Rabattaktionen: Black Friday, Saisonr&auml;umung</li>
+        <li class="tip-good"><span class="tip-icon">&#127381;</span> Neue Modelle: &auml;ltere Versionen werden billiger</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128204;</span> Was bedeutet das f&uuml;r deinen Kauf?</div>
+    <table class="info-table">
+      <thead>
+        <tr><th>Kaufzeitpunkt</th><th>Preislage</th><th>Empfehlung</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Januar &ndash; M&auml;rz</td><td>Mittel</td><td>&#128308; Eher warten</td></tr>
+        <tr><td>April &ndash; Mai</td><td>Steigend</td><td>&#128992; Jetzt kaufen oder sp&auml;ter</td></tr>
+        <tr><td>Juni &ndash; August</td><td>Hoch</td><td>&#128308; Nur wenn n&ouml;tig</td></tr>
+        <tr><td>September &ndash; Oktober</td><td>Fallend</td><td>&#9989; Guter Zeitpunkt!</td></tr>
+        <tr><td>November (Black Friday)</td><td>Tief</td><td>&#9989; Sehr g&uuml;nstig!</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ TAB: DYNAMISCHE PREISE ══════════════ -->
+<div id="tab-dynamic" class="tab-panel">
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128336;</span> Was sind dynamische Preise?</div>
+    <p style="margin-bottom:1rem; font-size:0.9rem;">Im Online-Handel ver&auml;ndern sich Preise manchmal innerhalb von Minuten oder Stunden &ndash; abh&auml;ngig davon, wer gerade schaut und wie viel Nachfrage besteht.</p>
+    <div class="dyn-explainer">
+      <div class="dyn-box" style="background:#FCEBEB; border:1px solid #F09595;">
+        <h4 style="color:#501313;">&#128308; Was Unternehmen tun</h4>
+        <p>Cookies speichern Daten &uuml;ber Nutzer: Gewohnheiten, Preisbereitschaft, Ger&auml;t. Der Preis wird individuell angepasst &ndash; wer offensichtlich bereit ist mehr zu zahlen, zahlt mehr.</p>
+      </div>
+      <div class="dyn-box" style="background:#FAEEDA; border:1px solid #EF9F27;">
+        <h4 style="color:#412402;">&#128337; Warum sie das tun</h4>
+        <p>Ziel: Gewinnmaximierung. Unternehmen wollen die Zahlungsbereitschaft jedes Kunden voll aussch&ouml;pfen. Das ist in den meisten L&auml;ndern legal.</p>
+      </div>
+      <div class="dyn-box" style="background:#E1F5EE; border:1px solid #5DCAA5;">
+        <h4 style="color:#085041;">&#9989; Was du dagegen tun kannst</h4>
+        <ul style="padding-left:1rem;">
+          <li>Nur notwendige Cookies zulassen</li>
+          <li>Cookies regelm&auml;&szlig;ig l&ouml;schen</li>
+          <li>Preisvergleichsportale nutzen</li>
+          <li>Im Inkognito-Modus suchen</li>
+          <li>Preisalarm einrichten</li>
+        </ul>
+      </div>
+      <div class="dyn-box" style="background:#E6F1FB; border:1px solid #85B7EB;">
+        <h4 style="color:#0C447C;">&#128269; N&uuml;tzliche Tools</h4>
+        <ul style="padding-left:1rem;">
+          <li><strong>wasistdeinpreis.de</strong> &ndash; zeigt Preisunterschiede</li>
+          <li><strong>idealo.de</strong> &ndash; Preisvergleich</li>
+          <li><strong>camelcamelcamel.com</strong> &ndash; Amazon-Preisverlauf</li>
+          <li>Google Shopping</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128161;</span> Beispiel: Zwei Sch&uuml;ler, ein Produkt &ndash; zwei Preise</div>
+    <div class="grid-2" style="margin-top:0.5rem;">
+      <div style="background:#FCEBEB; border-radius:10px; padding:1rem; border:1.5px solid #F09595;">
+        <p style="font-weight:700; color:#501313;">&#128101; Mia sucht auf ihrem iPad</p>
+        <p style="font-size:0.88rem; margin-top:0.4rem;">Mia hat letzte Woche schon dreimal nach Inlineskates gesucht. Die Seite "wei&szlig;", dass sie interessiert ist. Sie sieht: <strong>79,99 &euro;</strong></p>
+      </div>
+      <div style="background:#E1F5EE; border-radius:10px; padding:1rem; border:1.5px solid #5DCAA5;">
+        <p style="font-weight:700; color:#085041;">&#128100; Jonas sucht zum ersten Mal</p>
+        <p style="font-size:0.88rem; margin-top:0.4rem;">Jonas hat keine Cookies, sucht im Inkognito-Modus. Er sieht dasselbe Produkt f&uuml;r: <strong>64,99 &euro;</strong></p>
+      </div>
+    </div>
+    <p style="font-size:0.82rem; color:#888; margin-top:1rem;">Dieselbe Webseite, dasselbe Produkt &ndash; 15&nbsp;&euro; Unterschied. Das ist dynamische Preisgestaltung.</p>
+  </div>
+</div>
+
+<!-- ══════════════ TAB: TIPPS ══════════════ -->
+<div id="tab-tipps" class="tab-panel">
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128161;</span> Deine Checkliste: Clever kaufen</div>
+    <ul class="tip-list">
+      <li class="tip-good"><span class="tip-icon">&#9989;</span><div><strong>Mindestens 3 Anbieter vergleichen</strong> &ndash; Fachhandel, Online, Secondhand &ndash; bevor du dich entscheidest.</div></li>
+      <li class="tip-good"><span class="tip-icon">&#9989;</span><div><strong>Preisalarm einrichten</strong> &ndash; viele Preisvergleichsseiten bieten an, dich zu benachrichtigen wenn der Preis sinkt.</div></li>
+      <li class="tip-good"><span class="tip-icon">&#9989;</span><div><strong>Gesamtkosten berechnen</strong> &ndash; Versandkosten, Zubeh&ouml;r, m&ouml;gliche R&uuml;cksendekosten einrechnen!</div></li>
+      <li class="tip-info"><span class="tip-icon">&#128204;</span><div><strong>Lieferdatum beachten</strong> &ndash; bei einer Sportwoche in 4 Wochen: Wann kommt die Ware sp&auml;testens an?</div></li>
+      <li class="tip-info"><span class="tip-icon">&#128204;</span><div><strong>Bewertungen lesen</strong> &ndash; nicht nur den Preis, sondern auch Qualit&auml;tsberichte anderer K&auml;ufer beachten.</div></li>
+      <li class="tip-warn"><span class="tip-icon">&#9888;</span><div><strong>Vorsicht bei sehr billigen Angeboten</strong> &ndash; schlechte Qualit&auml;t kann beim Sport gef&auml;hrlich sein!</div></li>
+      <li class="tip-warn"><span class="tip-icon">&#9888;</span><div><strong>Cookies l&ouml;schen</strong> &ndash; vor dem n&auml;chsten Preisvergleich, um dynamische Preise zu vermeiden.</div></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#127959;</span> Der Kaufprozess Schritt f&uuml;r Schritt</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Bedarf kl&auml;ren</h4>
+          <p>Was brauche ich genau? Gr&ouml;&szlig;e, Ausstattung, Mindestanforderungen festlegen.</p>
+          <div class="progress-wrap"><div class="progress-bar" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Markt sondieren</h4>
+          <p>Welche Anbieter gibt es? Was ist das Preisniveau?</p>
+          <div class="progress-wrap"><div class="progress-bar" style="width:85%"></div></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Preise beobachten</h4>
+          <p>Entwicklung &uuml;ber Zeit verfolgen. Preisverlauf pr&uuml;fen.</p>
+          <div class="progress-wrap"><div class="progress-bar" style="width:70%"></div></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Entscheidung treffen</h4>
+          <p>Anbieter und Zeitpunkt w&auml;hlen. Begr&uuml;ndung festhalten.</p>
+          <div class="progress-wrap"><div class="progress-bar" style="width:55%"></div></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Warenpr&uuml;fung</h4>
+          <p>Nach Erhalt: Vollst&auml;ndigkeit, Qualit&auml;t, &Uuml;bereinstimmung mit Bestellung pr&uuml;fen.</p>
+          <div class="progress-wrap"><div class="progress-bar" style="width:40%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TAB: QUIZ ══════════════ -->
+<div id="tab-quiz" class="tab-panel">
+  <div class="quiz-card" id="q1">
+    <div class="quiz-question">&#10067; Frage 1: Warum sind Inlineskates im Sommer oft teurer als im Herbst?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="answer(this,'q1',false)">Weil die Herstellungskosten im Sommer steigen</button>
+      <button class="quiz-opt" onclick="answer(this,'q1',true)">Weil die Nachfrage im Sommer h&ouml;her ist und viele gleichzeitig kaufen wollen</button>
+      <button class="quiz-opt" onclick="answer(this,'q1',false)">Weil im Sommer weniger Anbieter vorhanden sind</button>
+    </div>
+    <div class="quiz-feedback" id="q1-fb"></div>
+  </div>
+
+  <div class="quiz-card" id="q2">
+    <div class="quiz-question">&#10067; Frage 2: Was ist Marktbeobachtung?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="answer(this,'q2',false)">Einmal den g&uuml;nstigsten Preis googeln und sofort kaufen</button>
+      <button class="quiz-opt" onclick="answer(this,'q2',false)">Nur bei einem einzigen Anbieter schauen, ob es das Produkt gibt</button>
+      <button class="quiz-opt" onclick="answer(this,'q2',true)">Preise und Angebote systematisch &uuml;ber einen l&auml;ngeren Zeitraum bei verschiedenen Anbietern verfolgen</button>
+    </div>
+    <div class="quiz-feedback" id="q2-fb"></div>
+  </div>
+
+  <div class="quiz-card" id="q3">
+    <div class="quiz-question">&#10067; Frage 3: Was sind dynamische Preise im Online-Handel?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="answer(this,'q3',true)">Preise, die sich je nach Nutzer, Ger&auml;t und Nachfrage automatisch ver&auml;ndern</button>
+      <button class="quiz-opt" onclick="answer(this,'q3',false)">Preise, die sich nur einmal j&auml;hrlich &auml;ndern</button>
+      <button class="quiz-opt" onclick="answer(this,'q3',false)">Preise, die immer gleich sind egal wer kauft</button>
+    </div>
+    <div class="quiz-feedback" id="q3-fb"></div>
+  </div>
+
+  <div class="quiz-card" id="q4">
+    <div class="quiz-question">&#10067; Frage 4: Was kannst du tun, um dynamischen Preisen zu entgehen?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="answer(this,'q4',false)">Immer mit demselben Ger&auml;t und Browser kaufen</button>
+      <button class="quiz-opt" onclick="answer(this,'q4',true)">Cookies l&ouml;schen, Inkognito-Modus verwenden und Preisvergleichsportale nutzen</button>
+      <button class="quiz-opt" onclick="answer(this,'q4',false)">Nur im Fachhandel einkaufen</button>
+    </div>
+    <div class="quiz-feedback" id="q4-fb"></div>
+  </div>
+
+  <div class="quiz-card" id="q5">
+    <div class="quiz-question">&#10067; Frage 5: Du willst Inlineskates f&uuml;r 70&nbsp;&euro; kaufen. Online kostet der Versand 5,99&nbsp;&euro;, im Laden gibt es sie f&uuml;r 75&nbsp;&euro;. Was ist g&uuml;nstiger?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="answer(this,'q5',false)">Online, weil 70&nbsp;&euro; weniger als 75&nbsp;&euro; sind</button>
+      <button class="quiz-opt" onclick="answer(this,'q5',false)">Das l&auml;sst sich nicht vergleichen</button>
+      <button class="quiz-opt" onclick="answer(this,'q5',true)">Beide kosten gleich viel: Online 70+5,99=75,99&nbsp;&euro;, Laden 75&nbsp;&euro; &ndash; der Laden ist sogar etwas g&uuml;nstiger!</button>
+    </div>
+    <div class="quiz-feedback" id="q5-fb"></div>
+  </div>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+const explanations = {
+  q1: { ok: "Richtig! Im Sommer wollen viele gleichzeitig Inlineskates kaufen (hohe Nachfrage). Wenn die Nachfrage steigt, steigen auch die Preise – das nennt man Preis-Nachfrage-Zusammenhang.", nok: "Nicht ganz. Die Herstellungskosten bleiben gleich. Es ist die Nachfrage, die im Sommer steigt und die Preise nach oben treibt." },
+  q2: { ok: "Genau! Marktbeobachtung heißt: systematisch, bei mehreren Anbietern, über einen längeren Zeitraum beobachten – nicht einmalig googeln!", nok: "Das wäre zu wenig. Marktbeobachtung bedeutet: mehrere Anbieter, über Zeit vergleichen. Einmal schauen reicht nicht." },
+  q3: { ok: "Korrekt! Dynamische Preise passen sich an den Nutzer an – Cookies und Algorithmen ermitteln, wie viel du bereit bist zu zahlen.", nok: "Leider falsch. Dynamische Preise können sich sogar innerhalb von Minuten ändern und sind auf jeden Nutzer individuell zugeschnitten." },
+  q4: { ok: "Super! Cookies löschen, Inkognito-Modus und Preisvergleichsportale sind die besten Schutzmaßnahmen gegen dynamische Preise.", nok: "Das hilft leider nicht. Im Gegenteil: immer dasselbe Gerät zu nutzen macht es einfacher, ein Nutzerprofil zu erstellen." },
+  q5: { ok: "Klasse gerechnet! Immer Gesamtkosten vergleichen: Produktpreis + Versand + evt. Rücksendekosten. Der Laden ist hier tatsächlich etwas günstiger!", nok: "Achte auf die Versandkosten! 70 + 5,99 = 75,99 € online, 75 € im Laden. Der Laden ist günstiger – auch wenn der Aufkleber günstiger aussieht." }
+};
+
+function answer(btn, qId, correct) {
+  const card = document.getElementById(qId);
+  const opts = card.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  const fb = document.getElementById(qId + '-fb');
+  fb.textContent = correct ? '✅ ' + explanations[qId].ok : '💡 ' + explanations[qId].nok;
+  fb.className = 'quiz-feedback show ' + (correct ? 'ok' : 'nok');
+}
+</script>
+</body>
+</html>
